@@ -64,15 +64,28 @@ Se voce quiser rodar esse projeto sem docker, precisa ter instalado:
 ./gradlew bootRun
 ```
 ### Com Docker
-Agora para rodar com docker :
-Se não estiver rodando a infra por favor fazer run dela antes:
-```bash
- docker compose -f docker-compose-infra.yml up -d 
-```
+
+Na raiz do repositório, suba primeiro a infraestrutura compartilhada de Kafka.
+Em seguida, compile e suba a API e o PostgreSQL:
 
 ```bash
-docker compose run -d
+docker compose -f docker-compose-infra.yml up -d
+docker compose up -d --build
+docker compose logs -f devconnect
 ```
+
+A API fica disponível em `http://localhost:8080` quando o Spring Boot termina
+de iniciar com o perfil `docker`. Use Ctrl+C para sair dos logs sem parar os
+contêineres.
+
+Para parar e remover os contêineres, execute os comandos na ordem inversa. O
+volume do banco é preservado:
+
+```bash
+docker compose down
+docker compose -f docker-compose-infra.yml down
+```
+
 ---
 
 ## 📄 Decisões Técnicas
