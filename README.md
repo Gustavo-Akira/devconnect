@@ -70,15 +70,27 @@ And run on the root of the project this command:
 ```bash
 ./gradlew bootRun
 ```
-### With Docker 
-But if you have docker:
-First you run the infra with this command if you aren't already running the infra:
+### With Docker
+
+From the repository root, start the shared Kafka infrastructure first, then build
+and start the API and PostgreSQL:
+
 ```bash
- docker compose -f docker-compose-infra.yml up -d 
+docker compose -f docker-compose-infra.yml up -d
+docker compose up -d --build
+docker compose logs -f devconnect
 ```
-After this run this command to run the app:
+
+The API is available at `http://localhost:8080` once Spring Boot finishes
+starting with the `docker` profile. Press Ctrl+C to stop following the logs
+without stopping the containers.
+
+To stop and remove the containers, run the commands in reverse order. The
+database volume is kept:
+
 ```bash
-docker compose run -d
+docker compose down
+docker compose -f docker-compose-infra.yml down
 ```
 
 ---
