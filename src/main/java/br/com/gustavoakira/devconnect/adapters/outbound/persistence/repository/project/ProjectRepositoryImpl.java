@@ -9,7 +9,8 @@ import br.com.gustavoakira.devconnect.application.repository.IProjectRepository;
 import br.com.gustavoakira.devconnect.application.shared.PaginatedResult;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -29,7 +30,7 @@ public class ProjectRepositoryImpl implements IProjectRepository {
 
     @Override
     public PaginatedResult<Project> findAllProjectByDevId(Long id, int page, int size) throws BusinessException {
-        final Page<ProjectEntity> entities = repository.findAllByDevProfileId(id, Pageable.ofSize(size).withPage(page));
+        final Page<ProjectEntity> entities = repository.findAllByDevProfileId(id, PageRequest.of(page, size, Sort.by("id")));
         final List<Project> content = new ArrayList<>();
         for(ProjectEntity entity: entities){
             content.add(mapper.toDomain(entity));
@@ -44,7 +45,7 @@ public class ProjectRepositoryImpl implements IProjectRepository {
 
     @Override
     public PaginatedResult<Project> findAllProject(int page, int size) throws BusinessException {
-        final Page<ProjectEntity> entities = repository.findAll(Pageable.ofSize(size).withPage(page));
+        final Page<ProjectEntity> entities = repository.findAll(PageRequest.of(page, size, Sort.by("id")));
         final List<Project> content = new ArrayList<>();
         for(ProjectEntity entity: entities){
             content.add(mapper.toDomain(entity));
