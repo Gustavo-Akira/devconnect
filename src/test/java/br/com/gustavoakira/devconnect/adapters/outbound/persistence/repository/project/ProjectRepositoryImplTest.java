@@ -16,6 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 import java.util.Optional;
@@ -75,13 +76,14 @@ class ProjectRepositoryImplTest {
     @Nested
     class FindAllProjectByDevId {
         @Test
-        void shouldReturnPaginatedResult() throws Exception {
-            final Pageable pageable = PageRequest.of(0, 10);
+        void shouldReturnPaginatedResultOrderedById() throws Exception {
+            final Pageable pageable = PageRequest.of(0, 10, Sort.by("id"));
             final Page<ProjectEntity> page = new PageImpl<>(List.of(sampleEntity), pageable, 1);
-            Mockito.when(springDataRepo.findAllByDevProfileId(1L, pageable)).thenReturn(page);
+            Mockito.when(springDataRepo.findAllByDevProfileId(Mockito.eq(1L), Mockito.any(Pageable.class))).thenReturn(page);
 
             final PaginatedResult<Project> result = repository.findAllProjectByDevId(1L, 0, 10);
 
+            Mockito.verify(springDataRepo).findAllByDevProfileId(1L, pageable);
             assertEquals(1, result.getTotalElements());
             assertEquals(1, result.getContent().size());
         }
@@ -90,13 +92,14 @@ class ProjectRepositoryImplTest {
     @Nested
     class FindAllProject {
         @Test
-        void shouldReturnPaginatedResult() throws Exception {
-            final Pageable pageable = PageRequest.of(0, 5);
+        void shouldReturnPaginatedResultOrderedById() throws Exception {
+            final Pageable pageable = PageRequest.of(0, 5, Sort.by("id"));
             final Page<ProjectEntity> page = new PageImpl<>(List.of(sampleEntity), pageable, 1);
-            Mockito.when(springDataRepo.findAll(pageable)).thenReturn(page);
+            Mockito.when(springDataRepo.findAll(Mockito.any(Pageable.class))).thenReturn(page);
 
             final PaginatedResult<Project> result = repository.findAllProject(0, 5);
 
+            Mockito.verify(springDataRepo).findAll(pageable);
             assertEquals(1, result.getTotalElements());
             assertEquals(1, result.getContent().size());
         }
