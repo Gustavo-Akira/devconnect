@@ -29,9 +29,11 @@ public class FindAllByDevProfileUseCaseImpl implements FindAllByDevProfileUseCas
 
         final PaginatedResult<Project> projectPaginatedResult =  repository.findAllProjectByDevId(devProfileId,page,size);
         final List<ProjectResponse> responseList = new ArrayList<>();
-        for(Project project: projectPaginatedResult.getContent()){
-            final DevProfile profile = devProfileRepository.findById(project.getDevProfileId());
-            responseList.add(new ProjectResponse(project,profile));
+        if (!projectPaginatedResult.getContent().isEmpty()) {
+            final DevProfile profile = devProfileRepository.findById(devProfileId);
+            for (Project project : projectPaginatedResult.getContent()) {
+                responseList.add(new ProjectResponse(project, profile));
+            }
         }
         return new PaginatedResult<>(responseList,projectPaginatedResult.getPage(),projectPaginatedResult.getSize(),projectPaginatedResult.getTotalElements());
     }
