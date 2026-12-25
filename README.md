@@ -110,3 +110,6 @@ Contributions are welcome! Feel free to open issues or PRs with improvements, te
 ## 📄 License
 
 MIT
+### Developer discovery
+
+`GET /v1/dev-profiles/discovery` requires a JWT cookie. Optional filters: `name` (case-insensitive substring), `city` (case-insensitive exact), repeated `stack` (any exact technology). Combine filters with AND; use `number` (zero-based, default 0), `size` (1–100, default 5). Only active accounts, unique profiles ordered by ID. The response includes professional fields and city/state/country, never email, street or postal code. Legacy endpoints are unchanged. The discovery integration test runs with Docker and is explicitly skipped without it.

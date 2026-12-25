@@ -102,3 +102,6 @@ Aberto a contribuições! Sinta-se à vontade para abrir issues ou PRs com melho
 ## 📄 Licença
 
 MIT
+### Descoberta de desenvolvedores
+
+`GET /v1/dev-profiles/discovery` exige cookie JWT. Filtros opcionais: `name` (trecho do nome, sem distinguir maiúsculas), `city` (cidade exata, sem distinguir maiúsculas), `stack` repetido (qualquer tecnologia exata). Filtros combinados com AND; `number` (página a partir de 0, padrão 0), `size` (1–100, padrão 5). Somente contas ativas, perfis únicos ordenados por ID. A resposta inclui campos profissionais e cidade/estado/país, nunca email, rua ou CEP. Endpoints legados inalterados. O teste integrado roda com Docker e é explicitamente pulado sem ele.
