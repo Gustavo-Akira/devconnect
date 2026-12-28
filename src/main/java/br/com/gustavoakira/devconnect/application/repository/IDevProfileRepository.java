@@ -11,5 +11,6 @@ public interface IDevProfileRepository {
     DevProfile save(DevProfile profile) throws BusinessException;
     DevProfile update(DevProfile profile) throws BusinessException;
     PaginatedResult<DevProfile> findAll(int page,int size) throws BusinessException;
+    PaginatedResult<DevProfile> findActiveForDiscovery(DevProfileFilter filter, int page, int size) throws BusinessException;
     PaginatedResult<DevProfile> findAllWithFilter(DevProfileFilter filter, int page, int size) throws BusinessException;
 }

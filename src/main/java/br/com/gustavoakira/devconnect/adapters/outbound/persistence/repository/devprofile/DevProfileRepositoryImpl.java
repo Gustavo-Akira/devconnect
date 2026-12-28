@@ -2,6 +2,7 @@ package br.com.gustavoakira.devconnect.adapters.outbound.persistence.repository.
 
 import br.com.gustavoakira.devconnect.adapters.outbound.exceptions.EntityNotFoundException;
 import br.com.gustavoakira.devconnect.adapters.outbound.persistence.entity.DevProfileEntity;
+import br.com.gustavoakira.devconnect.adapters.outbound.persistence.entity.UserEntity;
 import br.com.gustavoakira.devconnect.adapters.outbound.persistence.mappers.DevProfileMapper;
 import br.com.gustavoakira.devconnect.application.domain.DevProfile;
 import br.com.gustavoakira.devconnect.application.domain.exceptions.BusinessException;
@@ -13,6 +14,7 @@ import jakarta.persistence.criteria.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -70,11 +72,26 @@ public class DevProfileRepositoryImpl implements IDevProfileRepository {
 
     @Override
     public PaginatedResult<DevProfile> findAllWithFilter(DevProfileFilter filter, int page, int size) throws BusinessException {
+        return findMatchingProfiles(filter, page, size, false);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PaginatedResult<DevProfile> findActiveForDiscovery(DevProfileFilter filter, int page, int size) throws BusinessException {
+        return findMatchingProfiles(filter, page, size, true);
+    }
+
+    private PaginatedResult<DevProfile> findMatchingProfiles(DevProfileFilter filter, int page, int size, boolean discovery) throws BusinessException {
         final CriteriaBuilder cb = manager.getCriteriaBuilder();
         final CriteriaQuery<DevProfileEntity> query = cb.createQuery(DevProfileEntity.class);
         final Root<DevProfileEntity> root = query.from(DevProfileEntity.class);
 
         final List<Predicate> predicates = buildPredicates(filter, cb, root);
+        if (discovery) {
+            predicates.add(activeUser(cb, query, root));
+            // Multiple matching technologies must not consume multiple page slots.
+            query.distinct(true).orderBy(cb.asc(root.get("id")));
+        }
         query.where(cb.and(predicates.toArray(new Predicate[0])));
 
         final var typedQuery = manager.createQuery(query)
@@ -85,13 +102,31 @@ public class DevProfileRepositoryImpl implements IDevProfileRepository {
         final CriteriaQuery<Long> countQuery = cb.createQuery(Long.class);
         final Root<DevProfileEntity> countRoot = countQuery.from(DevProfileEntity.class);
         final List<Predicate> countPredicates = buildPredicates(filter, cb, countRoot);
-        countQuery.select(cb.count(countRoot)).where(cb.and(countPredicates.toArray(new Predicate[0])));
+        if (discovery) {
+            countPredicates.add(activeUser(cb, countQuery, countRoot));
+        }
+        countQuery.select(discovery ? cb.countDistinct(countRoot) : cb.count(countRoot))
+                .where(cb.and(countPredicates.toArray(new Predicate[0])));
         final long totalElements = manager.createQuery(countQuery).getSingleResult();
         final List<DevProfile> content = new ArrayList<>();
         for (DevProfileEntity entity : results) {
-            content.add(mapper.toDomain(entity));
+            final DevProfile profile = mapper.toDomain(entity);
+            if (discovery) {
+                // Materialize the lazy collection before the read transaction ends.
+                profile.updateStack(new ArrayList<>(profile.getStack()));
+            }
+            content.add(profile);
         }
         return new PaginatedResult<>(content, page, size, totalElements);
+    }
+
+    private Predicate activeUser(CriteriaBuilder cb, CriteriaQuery<?> query, Root<DevProfileEntity> profile) {
+        final Subquery<Long> active = query.subquery(Long.class);
+        final Root<UserEntity> user = active.from(UserEntity.class);
+        active.select(user.get("id")).where(
+                cb.equal(user.get("id"), profile.get("userId")),
+                cb.isTrue(user.get("isActive")));
+        return cb.exists(active);
     }
 
     private List<Predicate> buildPredicates(DevProfileFilter filter, CriteriaBuilder cb, Root<DevProfileEntity> root) {

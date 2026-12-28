@@ -19,4 +19,11 @@ public class FindAllDevProfileWithFilterUseCaseImpl implements FindAllDevProfile
     public PaginatedResult<DevProfile> execute(DevProfileFilter filter, int page, int size) throws BusinessException {
         return repository.findAllWithFilter(filter,page,size);
     }
+    @Override
+    public PaginatedResult<DevProfile> discover(DevProfileFilter filter, int page, int size) throws BusinessException {
+        if (page < 0 || size < 1 || size > 100 || page > Integer.MAX_VALUE / size) {
+            throw new BusinessException("Invalid discovery pagination");
+        }
+        return repository.findActiveForDiscovery(filter, page, size);
+    }
 }

@@ -1,6 +1,7 @@
 package br.com.gustavoakira.devconnect.adapters.inbound.controller.devprofile;
 
 import br.com.gustavoakira.devconnect.adapters.inbound.controller.devprofile.dto.DevProfileResponse;
+import br.com.gustavoakira.devconnect.adapters.inbound.controller.devprofile.dto.DiscoveryProfileResponse;
 import br.com.gustavoakira.devconnect.adapters.inbound.controller.devprofile.dto.SaveDevProfileRequest;
 import br.com.gustavoakira.devconnect.adapters.inbound.controller.devprofile.dto.UpdateDevProfileRequest;
 import br.com.gustavoakira.devconnect.adapters.outbound.exceptions.EntityNotFoundException;
@@ -103,6 +104,17 @@ public class DevProfileController {
         }
 
         return ResponseEntity.ok(toResponse(profiles));
+    }
+
+    @GetMapping("/discovery")
+    public PaginatedResult<DiscoveryProfileResponse> discover(
+            @RequestParam(defaultValue = "0") int number, @RequestParam(defaultValue = "5") int size,
+            @RequestParam(required = false) String name, @RequestParam(required = false) String city,
+            @RequestParam(required = false) List<String> stack) throws BusinessException {
+        final PaginatedResult<DevProfile> result = cases.findAllDevProfileWithFilterUseCase()
+                .discover(new DevProfileFilter(name, city, stack), number, size);
+        return new PaginatedResult<>(result.getContent().stream().map(DiscoveryProfileResponse::fromDomain).toList(),
+                result.getPage(), result.getSize(), result.getTotalElements());
     }
 
     private Long getLoggedUserId(){
