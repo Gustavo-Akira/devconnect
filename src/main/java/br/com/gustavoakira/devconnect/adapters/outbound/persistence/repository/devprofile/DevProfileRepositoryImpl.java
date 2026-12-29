@@ -6,6 +6,7 @@ import br.com.gustavoakira.devconnect.adapters.outbound.persistence.entity.UserE
 import br.com.gustavoakira.devconnect.adapters.outbound.persistence.mappers.DevProfileMapper;
 import br.com.gustavoakira.devconnect.application.domain.DevProfile;
 import br.com.gustavoakira.devconnect.application.domain.exceptions.BusinessException;
+import br.com.gustavoakira.devconnect.application.domain.exceptions.ForbiddenException;
 import br.com.gustavoakira.devconnect.application.repository.IDevProfileRepository;
 import br.com.gustavoakira.devconnect.application.shared.PaginatedResult;
 import br.com.gustavoakira.devconnect.application.usecases.devprofile.filters.DevProfileFilter;
@@ -38,6 +39,21 @@ public class DevProfileRepositoryImpl implements IDevProfileRepository {
     @Override
     public DevProfile findById(Long id) throws EntityNotFoundException, BusinessException {
         return mapper.toDomain(springDataPostgresDevProfileRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("DevProfile not found with id: " + id)));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public DevProfile findByUserId(Long userId) throws EntityNotFoundException, BusinessException {
+        final List<DevProfileEntity> matches = springDataPostgresDevProfileRepository.findTop2ByUserId(userId);
+        if (matches.isEmpty()) {
+            throw new EntityNotFoundException("DevProfile not found for current user");
+        }
+        if (matches.size() != 1) {
+            throw new ForbiddenException("DevProfile cannot be resolved uniquely");
+        }
+        final DevProfile profile = mapper.toDomain(matches.getFirst());
+        profile.updateStack(new ArrayList<>(profile.getStack()));
+        return profile;
     }
 
     @Override

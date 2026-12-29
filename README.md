@@ -113,3 +113,10 @@ MIT
 ### Developer discovery
 
 `GET /v1/dev-profiles/discovery` requires a JWT cookie. Optional filters: `name` (case-insensitive substring), `city` (case-insensitive exact), repeated `stack` (any exact technology). Combine filters with AND; use `number` (zero-based, default 0), `size` (1–100, default 5). Only active accounts, unique profiles ordered by ID. The response includes professional fields and city/state/country, never email, street or postal code. Legacy endpoints are unchanged. The discovery integration test runs with Docker and is explicitly skipped without it.
+
+### Current profile
+
+`GET /v1/dev-profiles/profile` resolves the authenticated account's profile through
+`DevProfile.userId` and preserves the response shape. A missing profile returns
+404; ambiguous profile ownership or an inactive account returns 403. This lookup
+does not rewrite legacy profile or project IDs.
