@@ -64,6 +64,9 @@ class DevProfileControllerTest {
     private FindDevProfileByIdUseCase findDevProfileByIdUseCase;
 
     @Mock
+    private FindDevProfileByUserIdUseCase findDevProfileByUserIdUseCase;
+
+    @Mock
     private FindAllDevProfileUseCase findAllDevProfileUseCase;
 
     @Mock
@@ -82,6 +85,7 @@ class DevProfileControllerTest {
         Mockito.when(useCases.saveDevProfileUseCase()).thenReturn(saveUseCase);
         Mockito.when(useCases.updateDevProfileUseCase()).thenReturn(updateDevProfileUseCase);
         Mockito.when(useCases.findDevProfileByIdUseCase()).thenReturn(findDevProfileByIdUseCase);
+        Mockito.when(useCases.findDevProfileByUserIdUseCase()).thenReturn(findDevProfileByUserIdUseCase);
         Mockito.when(useCases.findAllDevProfileUseCase()).thenReturn(findAllDevProfileUseCase);
         Mockito.when(useCases.findAllDevProfileWithFilterUseCase()).thenReturn(findAllDevProfileWithFilterUseCase);
     }
@@ -359,11 +363,12 @@ class DevProfileControllerTest {
             Mockito.when(findUserByIdUseCase.execute(any()))
                     .thenReturn(createMockUser());
             final DevProfile profile = createMockDevProfile();
+            profile.setId(42L);
 
-            Mockito.when(useCases.findDevProfileByIdUseCase().execute(new FindDevProfileByIdQuery(profile.getId()))).thenReturn(profile);
+            Mockito.when(findDevProfileByUserIdUseCase.execute(1L)).thenReturn(profile);
             mockMvc.perform(get("/v1/dev-profiles/profile"))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.id", is(1)))
+                    .andExpect(jsonPath("$.id", is(42)))
                     .andExpect(jsonPath("$.name", is("Gustavo Akira")));
         }
     }

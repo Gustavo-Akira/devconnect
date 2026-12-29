@@ -8,6 +8,7 @@ import br.com.gustavoakira.devconnect.adapters.outbound.exceptions.EntityNotFoun
 import br.com.gustavoakira.devconnect.application.domain.DevProfile;
 import br.com.gustavoakira.devconnect.application.domain.User;
 import br.com.gustavoakira.devconnect.application.domain.exceptions.BusinessException;
+import br.com.gustavoakira.devconnect.application.domain.exceptions.ForbiddenException;
 import br.com.gustavoakira.devconnect.application.shared.PaginatedResult;
 import br.com.gustavoakira.devconnect.application.usecases.devprofile.DevProfileUseCases;
 import br.com.gustavoakira.devconnect.application.usecases.devprofile.filters.DevProfileFilter;
@@ -76,8 +77,12 @@ public class DevProfileController {
 
     @GetMapping("/profile")
     public ResponseEntity<DevProfileResponse> getProfile() throws BusinessException, EntityNotFoundException {
-        final DevProfile profile = cases.findDevProfileByIdUseCase().execute(new FindDevProfileByIdQuery(getLoggedUserId()));
-        final User user = findUserByIdUseCase.execute(new FindUserByIdQuery(profile.getUserId()));
+        final Long userId = getLoggedUserId();
+        final User user = findUserByIdUseCase.execute(new FindUserByIdQuery(userId));
+        if (!user.isActive()) {
+            throw new ForbiddenException("Inactive account");
+        }
+        final DevProfile profile = cases.findDevProfileByUserIdUseCase().execute(userId);
         return ResponseEntity.ok(DevProfileResponse.fromDomain(profile,user));
     }
 
